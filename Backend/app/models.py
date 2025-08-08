@@ -4,7 +4,7 @@ file: id, owner_id, filename,paht,created_at
 
 '''
 
-from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Table
+from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Table, Boolean
 from sqlalchemy.orm import relationship
 from app.database import Base
 from datetime import datetime
@@ -15,7 +15,8 @@ shares = Table(
     Column("user_id", Integer, ForeignKey("users.id"), primary_key=True),
     Column("file_id", Integer, ForeignKey("files.id"), nullable=True),
     Column("shared_at", DateTime, default=datetime.now),
-    Column("folder_id", Integer, ForeignKey("folders.id"), nullable=True)
+    Column("folder_id", Integer, ForeignKey("folders.id"), nullable=True),
+    Column("can_write", Boolean, default=False)
 )
 
 class User(Base):
@@ -37,6 +38,7 @@ class File(Base):
     filepath = Column(String, index=True)
     created_at = Column(DateTime, default=datetime.now)
     owner = relationship("User", back_populates="files")
+    shares = relationship("User", secondary=shares, back_populates="shared_files")
 
 class Folder(Base):
     __tablename__ = "folders"
